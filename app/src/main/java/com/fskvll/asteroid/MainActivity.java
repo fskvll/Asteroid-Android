@@ -13,10 +13,7 @@ public class MainActivity extends AppCompatActivity {
 
         setContentView(new Game(this));
 
-
-
     }
-    //Clear and get full screen
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
@@ -30,8 +27,5 @@ public class MainActivity extends AppCompatActivity {
                             | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         }
     }
-
-
-
 
 }

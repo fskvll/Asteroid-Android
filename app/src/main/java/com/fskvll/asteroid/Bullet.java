@@ -6,9 +6,6 @@ import android.graphics.BitmapFactory;
 
 import java.util.Random;
 
-
-//class for bullet
-//method and attributes are same as astroid class
 public class Bullet {
     Context context ;
     Bitmap bullet;
@@ -36,15 +33,12 @@ public class Bullet {
     public int Bullet_posx(){return x;}
     public int Bullet_posy(){return y;}
 
-
-
     public void Move(){y-=velocity;}
 
     private void Restart(){
         x= start_posx-Bullet_width()/2;
         y=start_posy-Bullet_height();
         velocity=screen_height/100;
-
 
     }
 }

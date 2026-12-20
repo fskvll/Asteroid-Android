@@ -18,27 +18,23 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 public class Game extends View {
     Context context;
-    Bitmap background,gameover;       //background and gameover bitsmap
+    Bitmap background,gameover;
     Handler handler;
     Rocket rocket;
-    Button left,right,shoot;         //three buttons
-    int timer,bullet_timer;         //timer for count period time for astroid generating bullrt timer for count period time for bullets
-    long UPDATE_MI =1;              //runnable updating period
+    Button left,right,shoot;
+    int timer,bullet_timer;
+    long UPDATE_MI =1;
     int Screen_width,Screen_height;
     int Full_Screen_width,Full_Screen_height;
-    float touch1x,touch1y,touch2x,touch2y;  //bultitoucing points
-    boolean touch1,touch2=false;           //check each touch
-    boolean moveright,moveleft,shooting=false;   //capture each movement
+    float touch1x,touch1y,touch2x,touch2y;
+    boolean touch1,touch2=false;
+    boolean moveright,moveleft,shooting=false;
 
-    CopyOnWriteArrayList<Astroid> astroids,tobe_deleted_astroid; //astroid arraylist with concurrent access capability
-    CopyOnWriteArrayList<Bullet> bullets,tobe_deleted_bullets; //bullet arraylist with concurrent access capability
-    Object_Generating_Thread object_generating_thread; //thread to create objects
+    CopyOnWriteArrayList<Astroid> astroids,tobe_deleted_astroid;
+    CopyOnWriteArrayList<Bullet> bullets,tobe_deleted_bullets;
+    Object_Generating_Thread object_generating_thread;
 
     int score=0;
-
-
-    // we need bitmap to be able to draw it on the canvas
-
 
     final Runnable runnable =new Runnable() {
         @Override
@@ -51,7 +47,6 @@ public class Game extends View {
         super(context);
         this.context =context;
 
-        //get display info
         Display display = ((Activity) getContext()).getWindowManager().getDefaultDisplay();
         Point size_normal =new Point();
         display.getSize(size_normal);
@@ -63,29 +58,23 @@ public class Game extends View {
         Full_Screen_height=size_full.y;
         Full_Screen_width=size_full.x;
 
-        //initiate bullet timer
         this.bullet_timer=0;
 
-        //creating arraylist for astroid and bullets
         astroids= new CopyOnWriteArrayList<Astroid>();
         tobe_deleted_astroid=new CopyOnWriteArrayList<Astroid>();
         bullets = new CopyOnWriteArrayList<Bullet>();
         tobe_deleted_bullets=new CopyOnWriteArrayList<Bullet>();
 
-        //creating object creating thread and generate astroid
         object_generating_thread=new Object_Generating_Thread(context,astroids,bullets,Screen_width,Screen_height);
         object_generating_thread.start();
         object_generating_thread.trigger_astroid();
 
-        //create button
         left=new Button(context,"left",Screen_width,Screen_height);
         right=new Button(context,"right",Screen_width,Screen_height);
         shoot=new Button(context,"shoot",Screen_width,Screen_height);
 
-
         rocket = new Rocket(context ,Screen_width,Screen_height,left.getButtonsize());
 
-        //create background and gameover bitsmap
         background = BitmapFactory.decodeResource(context.getResources(),R.drawable.sky);
         background = Bitmap.createScaledBitmap(background, Full_Screen_width,Full_Screen_height,true);
 
@@ -98,16 +87,11 @@ public class Game extends View {
     @Override
     protected void onDraw(Canvas canvas){
 
-        //check rocket is alive
         if(rocket.Live){
 
-
-        //draw bacground
         canvas.drawBitmap(background,0,0,null);
         canvas.drawBitmap(rocket.Get_rocketpic(),rocket.Rocket_posx(),rocket.Rocket_posy(),null);
 
-
-        //astroid moving, drawing and check astroid are destroyed by bullet
         for(Astroid i :astroids){
             if(i.Astroid_posy()<Full_Screen_height && !i.destroied){
 
@@ -128,17 +112,10 @@ public class Game extends View {
             else{
                 tobe_deleted_astroid.add(i);}}
 
-        //delete destroyed astroid and out of range astroid from arraylist
         for(Astroid j :tobe_deleted_astroid){
             astroids.remove(j);}
         tobe_deleted_astroid.removeAll(tobe_deleted_astroid);
 
-
-
-
-
-
-        //Bullet drawing and moving
         for(Bullet i :bullets){
             if(i.Bullet_posy()>0 && !i.destroied){
                 canvas.drawBitmap(i.Get_bulletpic(),i.Bullet_posx(),i.Bullet_posy(),null);
@@ -146,20 +123,14 @@ public class Game extends View {
             else{
                 tobe_deleted_bullets.add(i);}}
 
-        //delete destroyed bullet and out of range astroid from arraylist
         for(Bullet j :tobe_deleted_bullets){
             bullets.remove(j);}
         tobe_deleted_bullets.removeAll(tobe_deleted_bullets);
 
-
-
-        //print each buttons
         canvas.drawBitmap(left.getButton_pic(),left.pos_x,left.pos_y,null);
         canvas.drawBitmap(right.getButton_pic(),right.pos_x,right.pos_y,null);
         canvas.drawBitmap(shoot.getButton_pic(),shoot.pos_x,shoot.pos_y,null);
 
-
-        //Score board 
         Paint paint=new Paint();
         paint.setColor(Color.WHITE);
         paint.setTextSize(100);
@@ -167,20 +138,13 @@ public class Game extends View {
 
         canvas.drawText("Score: " + String.valueOf(score), canvas.getWidth() / 2, 100, paint);
 
-        //Generating astroid
         timer+=1;
         if(timer%30==0){
             object_generating_thread.trigger_astroid();
         timer=0;
         }
 
-
-
-        //check touch activity and detect which button is pressed and move right ,left or shoot
-
-          //Touch 1 and touch 2 are for get handle touching event
-            // Touch 2 is used for handle multi touch
-
+        // Two touches let the player steer and fire at the same time.
         if(touch1){
 
         if(!moveleft || !moveright){
@@ -206,7 +170,6 @@ public class Game extends View {
             bullet_timer=0;
         }
             bullet_timer+=1;}}
-
 
         if(touch2){
             if(!moveleft || !moveright){
@@ -238,39 +201,27 @@ public class Game extends View {
         handler.postDelayed(runnable,UPDATE_MI);
         }
 
-
-
         else{
-            //if game over print game over
             canvas.drawBitmap(background,0,0,null);
             canvas.drawBitmap(gameover,0,Full_Screen_height*2/7,null);
 
-
             }
-
-
 
     }
 
-    //listn to motion event
     @Override
     public boolean onTouchEvent(MotionEvent event){
 
-
         switch (event.getActionMasked()) {
 
-            //first touch detect
             case MotionEvent.ACTION_DOWN:
 
-                //press after game over detection
                 if(!rocket.Live){
                     System.gc();
 
                     object_generating_thread.interrupt();
                     Intent i = new Intent(this.context,MainActivity.class);
                     context.startActivity(i);}
-
-
 
                touch1=true;
                touch1x=event.getX(event.getActionIndex());
@@ -294,9 +245,6 @@ public class Game extends View {
 
                 break;
 
-                //Detect multitouching
-
-
             case MotionEvent.ACTION_POINTER_DOWN:
 
                 if(event.getActionIndex()==0){
@@ -309,7 +257,7 @@ public class Game extends View {
                 touch2x=event.getX(event.getActionIndex());
                 touch2y=event.getY(event.getActionIndex());}
                 break;
-                
+
             case MotionEvent.ACTION_POINTER_UP:
 
                 if(event.getActionIndex()==0){
@@ -327,7 +275,5 @@ public class Game extends View {
 
         return true;
      }
-
-
 
 }

@@ -4,15 +4,13 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 
-//Button class, this class will handle each button seperatly
-
 public class Button {
     Context context;
-    String orientation;               // button orientation.
-    Bitmap button_pic;                  // picture of the button
-    int Screen_width,Screen_height;  //screem size
-    int pos_x,pos_y;                //button position
-    int buttonsize;                 //button size
+    String orientation;
+    Bitmap button_pic;
+    int Screen_width,Screen_height;
+    int pos_x,pos_y;
+    int buttonsize;
 
     public Button(Context context,String orientation,int Screen_width,int Screen_height){
 
@@ -49,6 +47,5 @@ public class Button {
     public int getButtonsize(){return buttonsize;}
     public int getPos_x(){return pos_x;}
     public int getPos_y(){return pos_y;}
-
 
 }
